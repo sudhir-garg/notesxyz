@@ -54,6 +54,7 @@ label.tg{display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer
     <label class="tg"><input type="checkbox" id="tFurn" checked> Furniture</label>
     <label class="tg"><input type="checkbox" id="tFTag"> Furniture tags</label>
     <label class="tg"><input type="checkbox" id="tRoof" checked> Glass panes</label>
+    <label class="tg"><input type="checkbox" id="tWL" checked> Wall lights</label>
   </div>
 </div>
 <div id="legend" class="panel">
@@ -102,17 +103,17 @@ const stuccoMat=(c,rep=8,o={})=>{const t=noiseTex(c,.13,rep,14000); return mat({
 const deckTex=(base,rep=6)=>ctex(256,256,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<8;i++){x.fillStyle=`rgba(0,0,0,${.05+rnd()*.08})`;x.fillRect(0,i*32,w,32);x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,i*32,w,2);}},rep);
 const marbleTex=(rep=6)=>ctex(256,256,(x,w,h)=>{x.fillStyle='#f3efe8';x.fillRect(0,0,w,h);x.strokeStyle='rgba(170,150,110,.35)';for(let i=0;i<9;i++){x.beginPath();x.moveTo(rnd()*w,0);x.bezierCurveTo(rnd()*w,h*.3,rnd()*w,h*.6,rnd()*w,h);x.stroke();}x.strokeStyle='rgba(120,100,60,.5)';x.lineWidth=3;x.strokeRect(0,0,w,h);},rep);
 const MAT={
-  extL:[stuccoMat('#bdb9b2'),stuccoMat('#f6f3ed'),stuccoMat('#d9d3c8'),stuccoMat('#f6f3ed')],
+  extL:[stuccoMat('#bdb9b2'),stuccoMat('#f1e8d8'),stuccoMat('#e7dcc6'),stuccoMat('#f1e8d8')],
   int:mat({color:0xfaf8f4,side:THREE.DoubleSide}),
-  low:stuccoMat('#3a3f46',8),
+  low:stuccoMat('#d9ccb0',8),
   slab:mat({color:0xe9e7e2,side:THREE.DoubleSide}),
   park:mat({map:noiseTex('#b8bbc0',.18,10),side:THREE.DoubleSide}),
   frame:mat({color:0x6b4a31,roughness:.5}),
-  alu:mat({color:0x2b3036,roughness:.4,metalness:.5}),
+  alu:mat({color:0x4d3b2a,roughness:.35,metalness:.75}),
   gold:mat({color:0xd4a23a,roughness:.3,metalness:.8}),
   glass:mat({color:0xa8d8f0,transparent:true,opacity:0.3,roughness:.05,metalness:.1,side:THREE.DoubleSide,depthWrite:false}),
   rail:mat({color:0xcfeaff,transparent:true,opacity:0.35,roughness:.05,side:THREE.DoubleSide,depthWrite:false}),
-  bar:mat({color:0x2b3036,metalness:.6,roughness:.4}),
+  bar:mat({color:0x4d3b2a,metalness:.75,roughness:.35}),
   stair:mat({color:0xeee6d8,side:THREE.DoubleSide}),
   leaf:mat({color:0xb98c5e,roughness:.55}),
 };
@@ -133,7 +134,7 @@ loop(1,[[.375,17.775],[39.625,17.775],[39.625,89.625],[.375,89.625],[.375,17.775
 loop(2,[[.375,17.8],[39.625,17.8],[39.625,78],[29.8,78],[29.8,71.75],[16.2,71.75],[16.2,63.75],[.375,63.75],[.375,17.8]],TE,{env:1});
 loop(0,[[.375,17.775],[25.708,17.775],[25.708,54.325],[.375,54.325],[.375,17.775]],TE,{env:1});
 /* compound wall at the street (6 ft) with 14.2 ft gate gap */
-seg(1,0,0.5,10.8,0.5,TE,{h:6,env:1,kind:'compound'}); seg(1,25,0.5,39.9,0.5,TE,{h:6,env:1,kind:'compound'}); seg(1,.375,0.5,.375,17.775,TE,{h:6,env:1,kind:'compound'});
+/* compound walls are built in facade.js (boundary walls) */
 /* terrace parapet (3.5 ft) */
 const TOUT=[[0,15.6],[15.9,15.6],[15.9,11.4],[28.4,11.4],[28.4,15.6],[40,15.6],[40,76.2],[16,76.2],[16,68.3],[0,68.3],[0,15.6]];
 loop(3,TOUT,TI,{h:3.5,env:1,kind:'parapet'});
@@ -222,40 +223,91 @@ segs.forEach((arr,L)=>arr.forEach(s=>{
   });
   piece(cur,hi,0,s.h);
 }));
-/* ================= FACADE DETAILING ================= */
-const stoneTex=ctex(512,512,(x,w,h)=>{x.fillStyle='#4a4743';x.fillRect(0,0,w,h);const rows=14,rh=h/rows;for(let r=0;r<rows;r++){let px=-rnd()*60;while(px<w){const sw=50+rnd()*80,c=Math.floor(95+rnd()*55);x.fillStyle=`rgb(${c+10},${c},${c-12})`;x.fillRect(px+2,r*rh+2,sw-4,rh-4);x.fillStyle=`rgba(0,0,0,${rnd()*.2})`;x.fillRect(px+2,r*rh+rh*.55,sw-4,rh*.4);px+=sw;}}},6);
-const slatTex=ctex(256,256,(x,w,h)=>{x.fillStyle='#24170e';x.fillRect(0,0,w,h);const n=16,sw=w/n;for(let i=0;i<n;i++){x.fillStyle=`hsl(28,${40+rnd()*10}%,${38+rnd()*12}%)`;x.fillRect(i*sw+1.5,0,sw-3,h);for(let k=0;k<10;k++){x.fillStyle=`rgba(40,20,5,${.05+rnd()*.08})`;x.fillRect(i*sw+2+rnd()*(sw-5),0,1,h);}}},4);
-const M2={stone:mat({map:stoneTex,bumpMap:stoneTex,bumpScale:.8,roughness:.9}),slat:mat({map:slatTex,bumpMap:slatTex,bumpScale:.6,roughness:.55}),
-  dark:mat({color:0x2d3238,roughness:.5,metalness:.25}),cap:mat({color:0xf2f0ea,roughness:.6}),glow:mat({color:0xffe2a8,emissive:0xffc46b,emissiveIntensity:1.6,roughness:.4})};
+/* ================= FACADE DETAILING : modern Italian ================= */
+const travTex=(base,rep=5)=>ctex(512,512,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);const rows=10,rh=h/rows;for(let r=0;r<rows;r++){x.fillStyle=`rgba(${rnd()<.5?'90,70,40':'255,250,235'},${.05+rnd()*.08})`;x.fillRect(0,r*rh,w,rh);x.fillStyle='rgba(70,50,25,.45)';x.fillRect(0,r*rh,w,2);
+  for(let k=0;k<26;k++){x.fillStyle=`rgba(90,65,35,${.15+rnd()*.25})`;x.fillRect(rnd()*w,r*rh+3+rnd()*(rh-6),6+rnd()*22,1.5);} const jx=rnd()*w; x.fillStyle='rgba(70,50,25,.4)';x.fillRect(jx,r*rh,2,rh);}
+  for(let k=0;k<500;k++){x.fillStyle=`rgba(80,60,35,${.1+rnd()*.25})`;x.fillRect(rnd()*w,rnd()*h,1.5+rnd()*2,1.5);}},rep);
+const fluteTex=ctex(256,256,(x,w,h)=>{const n=24,sw=w/n;for(let i=0;i<n;i++){const g=x.createLinearGradient(i*sw,0,(i+1)*sw,0);g.addColorStop(0,'#cdbf a3'.replace(' ',''));g.addColorStop(.5,'#f1e7d1');g.addColorStop(1,'#cdbfa3');x.fillStyle=g;x.fillRect(i*sw,0,sw,h);}},4);
+const M2={trav:mat({map:travTex('#e4d7bd'),bumpMap:travTex('#e4d7bd'),bumpScale:.4,roughness:.75}),travD:mat({map:travTex('#a89a80'),roughness:.8}),
+  flute:mat({map:fluteTex,bumpMap:fluteTex,bumpScale:1.2,roughness:.6}),
+  dark:mat({color:0x5b4631,roughness:.35,metalness:.75}),cap:mat({color:0xf3ebdc,roughness:.55}),terra:mat({color:0xb5653f,roughness:.85}),
+  glow:mat({color:0xffe2a8,emissive:0xffc46b,emissiveIntensity:1.6,roughness:.4}),cyp:mat({color:0x2f5d3a,roughness:1}),olive:mat({color:0x8fa07a,roughness:1}),bark:mat({color:0x6e5a46,roughness:1})};
 const solid=(g,m)=>{m.castShadow=m.receiveShadow=true; g.add(m); return m;};
 function panelF(L,x0,x1,y0,y1,th,m,Zf=17.4){const p=box(x1-x0,y1-y0,th,m); p.position.set((x0+x1)/2,ELEV[L]+(y0+y1)/2,-(Zf-th/2)); worldUV(p); return solid(lv[L].walls,p);}
-// entry portal: stone below, timber slats above, flanking the 21 ft glass gate; wall lights
-panelF(1,17.2,19.95,0,10,.18,M2.stone); panelF(1,25.05,27.8,0,10,.18,M2.stone);
-panelF(2,17.2,19.95,0,10,.18,M2.slat,17.425); panelF(2,25.05,27.8,0,10,.18,M2.slat,17.425);
-panelF(2,.9,7.6,0,10,.14,M2.slat,17.425);
+// ---- entry portal: travertine below, fluted cream above, bronze fins running the full 21 ft height
+panelF(1,17.2,19.95,0,10,.18,M2.trav); panelF(1,25.05,27.8,0,10,.18,M2.trav);
+panelF(2,17.2,19.95,0,10,.18,M2.flute,17.425); panelF(2,25.05,27.8,0,10,.18,M2.flute,17.425); panelF(2,.9,7.6,0,10,.14,M2.flute,17.425);
+[19.8,25.2].forEach(x=>{const f=box(.3,21.2,.7,M2.dark); f.position.set(x,10.6,-17.05); solid(lv[1].walls,f);});
 [18.6,26.4].forEach(x=>{const m=box(.3,1.1,.2,M2.glow); m.position.set(x,7.9,-(17.4-.18-.1)); lv[1].walls.add(m);});
-// stone plinth around the ground-floor perimeter (skips door/slider openings)
+// ---- travertine plinth (skips door / slider openings)
 segs[1].filter(s=>s.env&&s.kind==='wall').forEach(s=>{const per=s.horiz?(Math.abs(s.z1-17.775)<.1?-1:Math.abs(s.z1-89.625)<.1?1:0):(Math.abs(s.x1-.375)<.1?-1:Math.abs(s.x1-39.625)<.1?1:0); if(!per)return;
   const [lo,hi]=effRange(s,1); const gaps=s.ops.filter(o=>o.sill===0).map(o=>[o.a,o.b]).sort((p,q)=>p[0]-q[0]); let cur=lo; const strips=[];
   gaps.forEach(([a,b])=>{if(a>cur)strips.push([cur,a]); cur=Math.max(cur,b);}); if(cur<hi)strips.push([cur,hi]);
-  strips.forEach(([a,b])=>{const len=b-a; if(len<.3)return; const off=per*(s.t/2+.1),c=(a+b)/2; const m=box(s.horiz?len:.2,1.1,s.horiz?.2:len,M2.stone); m.position.set(s.horiz?c:s.x1+off,.55,s.horiz?-(s.z1+off):-c); worldUV(m); solid(lv[1].walls,m);});});
-// window sill stones
+  strips.forEach(([a,b])=>{const len=b-a; if(len<.3)return; const off=per*(s.t/2+.1),c=(a+b)/2; const m=box(s.horiz?len:.2,1.3,s.horiz?.2:len,M2.travD); m.position.set(s.horiz?c:s.x1+off,.65,s.horiz?-(s.z1+off):-c); worldUV(m); solid(lv[1].walls,m);});});
+// ---- window sills (travertine-white)
 segs.forEach((arr,L)=>arr.forEach(s=>{ if(!s.env||s.kind!=='wall')return; s.ops.filter(o=>o.kind==='win'&&o.sill>0).forEach(o=>{const w=o.b-o.a,c=(o.a+o.b)/2;
   const m=box(s.horiz?w+.5:s.t+.5,.14,s.horiz?s.t+.5:w+.5,M2.cap); m.position.set(s.horiz?c:s.x1,ELEV[L]+o.sill-.05,s.horiz?-s.z1:-c); solid(lv[L].walls,m);});}));
-// coping on terrace parapet and street compound wall
+// ---- coping on parapet and compound wall
 [[3,'parapet',3.5],[1,'compound',6]].forEach(([L,k,hh])=>segs[L].filter(s=>s.kind===k).forEach(s=>{const [lo,hi]=effRange(s,L),len=hi-lo,ch=s.horiz?.18:.17;
   const m=box(s.horiz?len:s.t+.3,ch,s.horiz?s.t+.3:len,M2.cap); m.position.set(s.horiz?(lo+hi)/2:s.x1,ELEV[L]+hh+ch/2,s.horiz?-s.z1:-(lo+hi)/2); solid(lv[L].walls,m);}));
-// gate pillars with lamps + open steel gate leaves
-[10.3,25.5].forEach(x=>{const b=box(1.3,7,1.3,M2.stone); b.position.set(x,3.5,-.5); worldUV(b); solid(lv[1].walls,b);
+// ---- floating roof slab: deep white fascia with a bronze drip line
+{const pts=TOUT.slice(0,-1); let ar=0; pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length]; ar+=p[0]*q[1]-q[0]*p[1];}); const sg=ar>0?1:-1;
+ pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length],dx=q[0]-p[0],dz=q[1]-p[1],len=Math.hypot(dx,dz); if(len<.5)return; const hz=Math.abs(dz)<1e-6,nx=sg*dz/len,nz=-sg*dx/len,th=.5,off=.2+th/2; const L2=hz?len+1.0:len;
+  const cx=(p[0]+q[0])/2+nx*off,cz=(p[1]+q[1])/2+nz*off,h=hz?1.8:1.78;
+  const m=box(hz?L2:th,h,hz?th:L2,M2.cap); m.position.set(cx,ELEV[3]-1.0-(.1)+h/2+ .0,-cz); solid(lv[3].walls,m);
+  const d=box(hz?L2:th+.06,.14,hz?th+.06:L2,M2.dark); d.position.set(cx,ELEV[3]-1.2,-cz); solid(lv[3].walls,d);});}
+// ---- Italian gate: travertine pillars, a stone arch between them, bronze leaves, brass lamps
+[10.3,25.5].forEach(x=>{const b=box(1.3,7,1.3,M2.trav); b.position.set(x,3.5,-.5); worldUV(b); solid(lv[1].walls,b);
   const cp=box(1.7,.3,1.7,M2.cap); cp.position.set(x,7.15,-.5); solid(lv[1].walls,cp); const l=box(.7,.7,.7,M2.glow); l.position.set(x,7.65,-.5); lv[1].walls.add(l);});
+{const x0=10.3,x1=25.5,cx=(x0+x1)/2,xr=(x1-x0)/2,sh=new THREE.Shape(); sh.absellipse(cx,7.3,xr,2.7,0,Math.PI,false); sh.absellipse(cx,7.3,xr-1.1,1.6,Math.PI,0,true); sh.closePath();
+  const g=new THREE.ExtrudeGeometry(sh,{depth:1.3,bevelEnabled:false,curveSegments:40}); const m=new THREE.Mesh(g,M2.trav); m.position.set(0,0,-1.15); solid(lv[1].walls,m);}
 function gateLeaf(hx,dir){const p=new THREE.Group(),w=6.9,h=5.4;
   [0,h-.18].forEach(y=>{const m=box(w,.18,.18,M2.dark); m.position.set(dir*w/2,y+.09,0); solid(p,m);}); [0,w-.18].forEach(x=>{const m=box(.18,h,.18,M2.dark); m.position.set(dir*(x+.09),h/2,0); solid(p,m);});
   for(let i=1;i<22;i++){const m=box(.06,h-.3,.1,M2.dark); m.position.set(dir*(i*w/22),h/2,0); solid(p,m);}
   p.position.set(hx,.3,-.5); p.rotation.y=-dir*Math.PI*.44; lv[1].walls.add(p);}
 gateLeaf(10.95,1); gateLeaf(24.85,-1);
-// floating dark slab edges on both first-floor balconies
+// ---- bronze-edged floating balcony slabs
 [[0,17.9],[27.6,40]].forEach(([a,b])=>{const y=ELEV[2]-.5; const f=box(b-a+.4,1,.2,M2.dark); f.position.set((a+b)/2,y,-11.3); solid(lv[2].walls,f);
   [a-.1,b+.1].forEach(x=>{const m=box(.2,1,6.1,M2.dark); m.position.set(x,y,-14.45); solid(lv[2].walls,m);});});
+// ---- Italian cypresses, olive trees in terracotta pots
+function cypress(X,Z,h){const g=new THREE.Group(); const m=new THREE.Mesh(new THREE.CylinderGeometry(.05,1.35,h,14),M2.cyp); m.position.y=h/2+.4; m.castShadow=true; g.add(m); const t=box(.25,.5,.25,M2.bark); t.position.y=.25; g.add(t); g.position.set(X,0,-Z); outside.add(g);}
+[[27.5,2.2,14],[31.5,2.2,16],[35.5,2.2,14.5],[38.6,6.5,13],[42,3,15],[42,9,17],[42,15,14.5],[90,40,14],[95,40,16],[100,40,15],[102,6,16],[102,12,14]].forEach(a=>cypress(...a));
+function olive(X,Z,L=1){const g=new THREE.Group(); const p=new THREE.Mesh(new THREE.CylinderGeometry(.85,.65,1.8,20),M2.terra); p.position.y=.9; const tr=new THREE.Mesh(new THREE.CylinderGeometry(.14,.2,3,8),M2.bark); tr.position.y=3.2;
+  [[0,5.2,0,1.5],[.9,4.7,.4,1.0],[-.8,4.5,-.3,1.1]].forEach(c=>{const s=new THREE.Mesh(new THREE.SphereGeometry(c[3],14,10),M2.olive); s.position.set(c[0],c[1],c[2]); s.scale.y=.8; s.castShadow=true; g.add(s);}); p.castShadow=tr.castShadow=true; g.add(p,tr); g.position.set(X,ELEV[L],-Z); lv[L].walls.add(g);}
+olive(18.3,16.2); olive(26.7,16.2);
+
+/* ================= BOUNDARY WALLS + IN-WALL LIGHTS ================= */
+const WL=new THREE.Group(); outside.add(WL); window.__wl=WL;
+const poolTex=ctex(128,128,(x,w,h)=>{const g=x.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);g.addColorStop(0,'rgba(255,214,140,.55)');g.addColorStop(.5,'rgba(255,190,100,.16)');g.addColorStop(1,'rgba(255,180,90,0)');x.fillStyle=g;x.fillRect(0,0,w,h);},1);
+const poolM=new THREE.MeshBasicMaterial({map:poolTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+const bezM=mat({color:0x4d3b2a,metalness:.75,roughness:.35});
+const WT=.75, WH=6;
+// straight wall run with bronze-bezel in-wall lights on the listed faces (n = [nx,nz] plot-frame normals)
+function bwall(x0,z0,x1,z1,faces,gaps=[],gy=0){const hz=Math.abs(z1-z0)<1e-6,len=hz?Math.abs(x1-x0):Math.abs(z1-z0),a=hz?Math.min(x0,x1):Math.min(z0,z1);
+  const cuts=[[a,a+len]]; // split around gaps
+  let spans=[[a,a+len]]; gaps.forEach(([g0,g1])=>{spans=spans.flatMap(([s0,s1])=>{const r=[]; if(g0>s0)r.push([s0,Math.min(g0,s1)]); if(g1<s1)r.push([Math.max(g1,s0),s1]); return r;});});
+  spans.forEach(([s0,s1])=>{const l=s1-s0; if(l<.2)return; const c=(s0+s1)/2; const w=box(hz?l:WT,WH,hz?WT:l,MAT.low); w.position.set(hz?c:x0,gy+WH/2,hz?-z0:-c); worldUV(w); w.castShadow=w.receiveShadow=true; outside.add(w);
+    const cp=box(hz?l+.1:WT+.3,.18,hz?WT+.3:l+.1,M2.cap); cp.position.set(hz?c:x0,gy+WH+.09,hz?-z0:-c); cp.castShadow=true; outside.add(cp);
+    const n=Math.max(1,Math.round(l/6.5)), sp=l/n;
+    for(let i=0;i<n;i++){const u=s0+sp*(i+.5); faces.forEach(([nx,nz])=>{
+      const px=hz?u:x0+nx*(WT/2+.02), pz=hz?z0+nz*(WT/2+.02):u;
+      const bz=box(hz?.62:.06,.32,hz?.06:.62,bezM); bz.position.set(px,gy+3.4,-pz); WL.add(bz);
+      const gl=box(hz?.46:.07,.16,hz?.07:.46,M2.glow); gl.position.set(px+(hz?0:nx*.012),gy+3.4,-(pz+(hz?nz*.012:0))); WL.add(gl);
+      const pl=new THREE.Mesh(new THREE.PlaneGeometry(4.6,4.6),poolM); pl.rotation.x=-Math.PI/2; pl.position.set(px+(hz?0:nx*1.2),gy+.06,-(pz+(hz?nz*1.2:0))); pl.renderOrder=5; WL.add(pl);});}});}
+function pillar(x,z,gy=0){const b=box(1.1,WH+.9,1.1,M2.trav); b.position.set(x,gy+(WH+.9)/2,-z); worldUV(b); b.castShadow=b.receiveShadow=true; outside.add(b);
+  const c=box(1.4,.22,1.4,M2.cap); c.position.set(x,gy+WH+1.01,-z); outside.add(c); const l=box(.5,.5,.5,M2.glow); l.position.set(x,gy+WH+1.37,-z); WL.add(l);}
+// main plot: street wall (both sides of the gate), left side wall, and the shared side up to the house
+bwall(0,0.5,9.65,0.5,[[0,1],[0,-1]]); bwall(26.15,0.5,39.9,0.5,[[0,1],[0,-1]]);
+bwall(.375,0.5,.375,17.775,[[-1,0],[1,0]]);
+bwall(39.9,0.5,39.9,17.775,[[-1,0],[1,0]]);
+// adjacent 65 x 45 park: front, outer side, rear, with a pedestrian gap at the central path (x 58-60)
+bwall(40,0.5,57.2,0.5,[[0,1],[0,-1]]); bwall(60.8,0.5,104.6,0.5,[[0,1],[0,-1]]);
+bwall(104.6,0.5,104.6,44.6,[[-1,0],[1,0]]);
+bwall(40,44.6,104.6,44.6,[[0,1],[0,-1]]);
+bwall(39.9,17.775,39.9,44.6,[[1,0]]); // park side of the shared boundary (house wall faces the plot)
+[[40,.5],[57.2,.5],[60.8,.5],[104.6,.5],[104.6,44.6],[40,44.6],[.375,.5],[.375,17.775],[72,.5],[88,.5],[104.6,22.5],[72,44.6],[88,44.6]].forEach(([x,z])=>pillar(x,z));
+// park gate: bronze bars between the path pillars
+{const g=box(3.6,.15,.15,M2.dark); g.position.set(59,5.2,-.5); outside.add(g); const g2=box(3.6,.15,.15,M2.dark); g2.position.set(59,.6,-.5); outside.add(g2); for(let i=0;i<15;i++){const b=box(.06,4.7,.08,M2.dark); b.position.set(57.4+i*.24,2.9,-.5); outside.add(b);}}
 
 /* ================= SLABS / FLOORS ================= */
 function shapeOf(pts,holes=[]){const sh=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1]))); holes.forEach(h=>{const [x0,z0,x1,z1]=h; sh.holes.push(new THREE.Path([new THREE.Vector2(x0,z0),new THREE.Vector2(x1,z0),new THREE.Vector2(x1,z1),new THREE.Vector2(x0,z1)]));}); return sh;}
@@ -429,7 +481,7 @@ put(3,tanks(),8.3,61.35,'z-','Water tanks',6.6); put(3,solar(),36.3,67.5,'z-','S
 put(3,rug(14,10,0x8aa6a0),20,32.5,'z-'); put(3,sofa(8,3,0x6e8b74),20,37,'z-','Outdoor sofa'); put(3,coffee(4,4,true),20,32.5,'z-','Table'); put(3,armchair(0xd0a15a),14.2,32.5,'x+','Armchair'); put(3,armchair(0xd0a15a),25.8,32.5,'x-','Armchair'); put(3,umbrella(),31,33,'z-');
 put(3,planter(10,1.2),8,16.9,'z-','',2); put(3,planter(10,1.2),32,16.9,'z-','',2); put(3,planter(8,1.2),38.8,50,'x-','',2);
 
-put(2,planter(10,1.2),9,12.3,'z-','',2); put(2,planter(10,1.2),33.8,12.3,'z-','',2); put(1,planter(6,1.2),3.4,16.7,'z-','',2); put(1,planter(5,1.2),34,16.7,'z-','',2); put(1,plant(1.3),18.2,16.5,'z-'); put(1,plant(1.3),26.8,16.5,'z-');
+put(2,planter(10,1.2),9,12.3,'z-','',2); put(2,planter(10,1.2),33.8,12.3,'z-','',2); put(1,planter(6,1.2),3.4,16.7,'z-','',2); put(1,planter(5,1.2),34,16.7,'z-','',2);
 
 /* ================= GRID + DIMENSIONS ================= */
 const gridG=new THREE.Group(); scene.add(gridG);
@@ -457,7 +509,7 @@ function spawn(L){const S=[[13,26,0],[23,8,0],[22,24,0],[20,30,Math.PI]][L]; cam
 function apply(){
   const walk=mode==='walk', doll=mode==='doll', cur=walk?walkL:(level==='all'?null:+level);
   lv.forEach((o,i)=>{o.g.visible=walk||cur===null||i<=cur; o.rooms.visible=$('tRooms').checked&&(cur===null?!walk:i===cur);
-    o.furn.visible=$('tFurn').checked; o.ftag.visible=$('tFurn').checked&&$('tFTag').checked; o.glass.visible=$('tRoof').checked;});
+    o.furn.visible=$('tFurn').checked; o.ftag.visible=$('tFurn').checked&&$('tFTag').checked; o.glass.visible=$('tRoof').checked;}); if(window.__wl) window.__wl.visible=$('tWL').checked;
   gridG.visible=$('tGrid').checked; const base=walk?walkL:(cur===null?3:cur); groundPlane.visible=!(cur===0&&!walk)&&!(walk&&walkL===0);
   const clip=doll&&cur!==null; if(clip)clipPlane.constant=ELEV[cur]+4.6; mats.forEach(m=>{const want=clip?[clipPlane]:null; if(!!m.clippingPlanes!==!!want)m.needsUpdate=true; m.clippingPlanes=want;});
   ctl.enabled=!walk; $('pad').style.display=$('turn').style.display=walk?(matchMedia('(pointer:coarse)').matches||innerWidth<900?'grid':'none'):'none'; $('turn').style.display=walk&&$('pad').style.display==='grid'?'flex':'none'; $('cross').style.display=walk?'block':'none';
@@ -472,7 +524,7 @@ function setMode(m){ mode=m;
 function setLevel(l){ if(mode==='walk'){ if(l==='all')return; walkL=+l; spawn(walkL);} else { level=l; if(mode==='doll'){ if(l==='all'){} else{const y=ELEV[+l]; ctl.target.set(20,y,-48); camera.position.y=y+88; }} } apply();}
 document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 document.querySelectorAll('#lvls button').forEach(b=>b.onclick=()=>setLevel(b.dataset.l));
-['tRooms','tGrid','tFurn','tFTag','tRoof'].forEach(i=>$(i).onchange=apply);
+['tRooms','tGrid','tFurn','tFTag','tRoof','tWL'].forEach(i=>$(i).onchange=apply);
 /* ================= FIRST-PERSON CONTROLS ================= */
 addEventListener('keydown',e=>{keys[e.code]=true; if(mode==='walk'&&/Arrow|Space/.test(e.code))e.preventDefault();}); addEventListener('keyup',e=>keys[e.code]=false);
 let drag=null; const cv=renderer.domElement;
